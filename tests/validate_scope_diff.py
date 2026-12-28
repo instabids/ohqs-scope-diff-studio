@@ -12,10 +12,11 @@ SITE = ROOT / "site"
 
 EXCLUDED_STATES = {"UT", "NJ", "CT", "RI", "ID"}
 EXCLUDED_PACKS = {
-    "septic_system.repair",
-    "chimney.repair",
+    "appliance.repair",
+    "countertop.installation",
+    "handyman.repair",
     "pest_control.maintenance",
-    "mold_remediation.repair",
+    "water_damage_restoration.repair",
 }
 REQUIRED_LINKS = [
     "https://instabids.ai/us/scope-checklists/contractor-bid-sheet-builder",
@@ -33,8 +34,8 @@ def main() -> None:
     packs = packs_doc["packs"]
     overlays = overlays_doc["overlays"]
 
-    assert len(forms) == 47, f"Expected 47 forms, got {len(forms)}"
-    assert len(packs) == 45, f"Expected 45 5-module packs, got {len(packs)}"
+    assert len(forms) == 50, f"Expected 50 forms, got {len(forms)}"
+    assert len(packs) == 48, f"Expected 48 5-module packs, got {len(packs)}"
     assert len(overlays) == 57, f"Expected 57 overlays, got {len(overlays)}"
 
     form_ids = {f["pack_id"] for f in forms}
