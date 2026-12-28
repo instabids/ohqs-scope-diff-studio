@@ -6,7 +6,7 @@
     <title>OHQS 3-Bid Scope Diff &amp; Permit Completeness Studio — InstaBids Open Source</title>
     <meta
       name="description"
-      content="Zero-dependency, zero-cookie client-side 3-bid line-item scope diff and municipal .gov permit completeness tool built on Open Home Quote Standard (OHQS) v1.11.0."
+      content="Zero-dependency, zero-cookie client-side 3-bid line-item scope diff and municipal .gov permit completeness tool built on Open Home Quote Standard (OHQS) v1.11.1."
     />
     <link rel="canonical" href="https://instabids.github.io/ohqs-scope-diff-studio/" />
     <style>
@@ -305,10 +305,10 @@
   <body>
     <header class="hero">
       <div class="wrap">
-        <p class="eyebrow">InstaBids Open Source · OHQS v1.11.0 · Zero Cookies · Zero Storage</p>
+        <p class="eyebrow">InstaBids Open Source · OHQS v1.11.1 · Zero Cookies · Zero Storage</p>
         <h1>3-Bid Line-Item Scope Diff &amp; Permit Completeness Studio</h1>
         <p class="lead">
-          Compare 2 or 3 anonymous written contractor bids (Bid A, Bid B, Bid C) line by line against 59 OHQS v1.11.0 residential trade scope packs and 75 published municipal .gov permit overlays across 45 U.S. states + DC. Flags missing scope items, unaddressed exclusions, and local permit submittals — strictly zero invented dollar prices and zero personal data stored.
+          Compare 2 or 3 anonymous written contractor bids (Bid A, Bid B, Bid C) line by line against 59 OHQS v1.11.1 residential trade scope packs and 75 published municipal .gov permit overlays across 45 U.S. states + DC. Flags missing scope items, unaddressed exclusions, and local permit submittals — strictly zero invented dollar prices and zero personal data stored.
         </p>
         <div class="hero-links no-print">
           <a class="btn primary" href="https://instabids.ai/us/scope-checklists/contractor-bid-sheet-builder" rel="nofollow noopener noreferrer">Contractor Bid-Sheet Builder</a>
@@ -324,11 +324,11 @@
       <section class="panel no-print" aria-label="Trade and city selector">
         <h2>1. Select Trade Pack &amp; Municipal Permit Overlay</h2>
         <p class="sub">
-          Everything runs locally in your browser from bundled OHQS v1.11.0 snapshots. Nothing is sent to a server or saved in browser storage.
+          Everything runs locally in your browser from bundled OHQS v1.11.1 snapshots. Nothing is sent to a server or saved in browser storage.
         </p>
         <div class="controls-grid">
           <label class="field">
-            Trade Scope Pack (59 OHQS v1.11.0 Packs)
+            Trade Scope Pack (59 OHQS v1.11.1 Packs)
             <select id="pack-select"></select>
           </label>
           <label class="field">
@@ -635,12 +635,12 @@
         els.matrixTitle.textContent =
           "2. Line-Item Scope Diff Matrix — " + formatPackLabel(state.selectedPackId);
         els.matrixSubtitle.textContent = pack
-          ? "Loaded 5-module OHQS v1.11.0 scope items (" +
+          ? "Loaded 5-module OHQS v1.11.1 scope items (" +
             state.rows.length +
             " standard + " +
             state.customRows.length +
             " custom). Strictly scope coverage only — zero dollar estimates."
-          : "Loaded OHQS v1.11.0 form scope prompts (" +
+          : "Loaded OHQS v1.11.1 form scope prompts (" +
             state.rows.length +
             " standard + " +
             state.customRows.length +
@@ -884,7 +884,7 @@
           };
         });
         return {
-          standard: "OHQS v1.11.0",
+          standard: "OHQS v1.11.1",
           tool: "ohqs-scope-diff-studio",
           project_label: els.projectLabel.value.trim() || formatPackLabel(state.selectedPackId),
           pack_id: state.selectedPackId,
@@ -920,7 +920,7 @@
         const data = buildExportPayload();
         const bids = activeBids();
         const lines = [
-          "# OHQS v1.11.0 Scope Diff Report — " + data.project_label,
+          "# OHQS v1.11.1 Scope Diff Report — " + data.project_label,
           "",
           "- **Trade Pack:** `" + data.pack_id + "`",
           "- **Bids Compared:** " + data.bids_compared.join(", "),
