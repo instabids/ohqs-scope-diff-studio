@@ -11,12 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
 
 EXCLUDED_STATES = {"UT", "NJ", "CT", "RI", "ID"}
-EXCLUDED_PACKS = {
-    "asphalt_driveway.replacement",
-    "brick_masonry.repair",
-    "cabinet_refacing.renovation",
-    "carpet.installation",
-}
+EXCLUDED_PACKS: set[str] = set()
 REQUIRED_LINKS = [
     "https://instabids.ai/us/scope-checklists/contractor-bid-sheet-builder",
     "https://instabids.ai/us/r/registry.json",
@@ -33,9 +28,9 @@ def main() -> None:
     packs = packs_doc["packs"]
     overlays = overlays_doc["overlays"]
 
-    assert len(forms) == 55, f"Expected 55 forms, got {len(forms)}"
-    assert len(packs) == 53, f"Expected 53 5-module packs, got {len(packs)}"
-    assert len(overlays) == 67, f"Expected 67 overlays, got {len(overlays)}"
+    assert len(forms) == 59, f"Expected 59 forms, got {len(forms)}"
+    assert len(packs) == 57, f"Expected 57 5-module packs, got {len(packs)}"
+    assert len(overlays) == 71, f"Expected 71 overlays, got {len(overlays)}"
 
     form_ids = {f["pack_id"] for f in forms}
     pack_ids = {p["pack_id"] for p in packs}
@@ -45,7 +40,7 @@ def main() -> None:
     states = {o["state"] for o in overlays}
     cities = {(o["city"], o["state"]) for o in overlays}
     assert len(states) == 46, f"Expected 46 jurisdictions (45 states + DC), got {len(states)}"
-    assert len(cities) == 53, f"Expected 53 unique cities, got {len(cities)}"
+    assert len(cities) == 57, f"Expected 57 unique cities, got {len(cities)}"
     assert not (states & EXCLUDED_STATES), f"Excluded state leaked: {states & EXCLUDED_STATES}"
 
     for o in overlays:

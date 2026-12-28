@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Validate bundled OHQS v1.9.0 snapshots and studio HTML
+      - name: Validate bundled OHQS v1.10.0 snapshots and studio HTML
         run: python3 tests/validate_scope_diff.py
       - name: Parse embedded studio JavaScript syntax
         run: |

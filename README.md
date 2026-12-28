@@ -5,16 +5,16 @@
 
 > **Live Studio:** [instabids.github.io/ohqs-scope-diff-studio](https://instabids.github.io/ohqs-scope-diff-studio/)
 
-A zero-dependency, zero-cookie, 100% client-side **3-Bid Line-Item Scope Diff & Municipal Permit Completeness Studio** built on the **Open Home Quote Standard (OHQS) `v1.9.0`**.
+A zero-dependency, zero-cookie, 100% client-side **3-Bid Line-Item Scope Diff & Municipal Permit Completeness Studio** built on the **Open Home Quote Standard (OHQS) `v1.10.0`**.
 
 Homeowners, contractors, HOA boards, and AI-assisted editors can compare **2 or 3 anonymous written bids (`Bid A`, `Bid B`, `Bid C`)** line by line against:
 
-- **55 bilingual OHQS `v1.9.0` residential trade packs** (including **53 full 5-module trade packs** with structured `scope_items`, `site_measurements`, `exclusions`, `photos`, and `material_system_variants`).
-- **67 published municipal `.gov` permit overlays across 45 U.S. states + Washington, D.C. (`53` cities)** with submittal checklists, technical rules, prohibited areas, official `.gov` source links, SHA-256 capture digests, and verbatim informational disclaimers.
+- **59 bilingual OHQS `v1.10.0` residential trade packs** (including **57 full 5-module trade packs** with structured `scope_items`, `site_measurements`, `exclusions`, `photos`, and `material_system_variants`).
+- **71 published municipal `.gov` permit overlays across 45 U.S. states + Washington, D.C. (`57` cities)** with submittal checklists, technical rules, prohibited areas, official `.gov` source links, SHA-256 capture digests, and verbatim informational disclaimers.
 
 ## What It Does
 
-1. **Trade & Municipal Overlay Picker:** Load any of the 55 OHQS `v1.9.0` trade packs and optionally pair it with a matching `.gov` city permit overlay (or use the nationwide trade baseline).
+1. **Trade & Municipal Overlay Picker:** Load any of the 59 OHQS `v1.10.0` trade packs and optionally pair it with a matching `.gov` city permit overlay (or use the nationwide trade baseline).
 2. **Interactive 2- or 3-Bid Scope Diff Matrix (`Bid A / Bid B / Bid C`):** Mark each scope line item as `Included`, `Excluded`, `Missing`, or `Not Stated`, add custom pasted scope lines from written quotes, and flag scope gaps automatically where one bid includes work another omits or excludes.
 3. **Required Module & Permit Completeness Audit:** Highlights missing required site measurements, open bidder exclusion questions (`ask_bidder`), and municipal permit submittal checklist items alongside official `.gov` references.
 4. **Offline Exports:** Print / Save as PDF (`@media print`), download a clean Markdown diff report (`.md`), or export a structured JSON diff snapshot (`.json`) — all locally in the browser with zero server calls and zero persistent storage.
@@ -44,4 +44,4 @@ python3 -m http.server 8080 --directory site
 ## License
 
 - Application code & validation tests: [MIT License](LICENSE) — © 2026 InstaBids Labs, Inc.
-- Bundled OHQS `v1.9.0` public snapshots (`site/*.json`): [CC BY 4.0](DATA-LICENSE.md)
+- Bundled OHQS `v1.10.0` public snapshots (`site/*.json`): [CC BY 4.0](DATA-LICENSE.md)
