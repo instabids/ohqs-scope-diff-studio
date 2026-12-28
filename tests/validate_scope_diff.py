@@ -28,8 +28,8 @@ def main() -> None:
     packs = packs_doc["packs"]
     overlays = overlays_doc["overlays"]
 
-    assert len(forms) == 83, f"Expected 83 forms, got {len(forms)}"
-    assert len(packs) == 81, f"Expected 81 5-module packs, got {len(packs)}"
+    assert len(forms) == 87, f"Expected 87 forms, got {len(forms)}"
+    assert len(packs) == 85, f"Expected 85 5-module packs, got {len(packs)}"
     assert len(overlays) == 77, f"Expected 77 overlays, got {len(overlays)}"
 
     form_ids = {f["pack_id"] for f in forms}
