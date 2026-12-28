@@ -1,0 +1,1083 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OHQS 3-Bid Scope Diff &amp; Permit Completeness Studio — InstaBids Open Source</title>
+    <meta
+      name="description"
+      content="Zero-dependency, zero-cookie client-side 3-bid line-item scope diff and municipal .gov permit completeness tool built on Open Home Quote Standard (OHQS) v1.7.0."
+    />
+    <link rel="canonical" href="https://instabids.github.io/ohqs-scope-diff-studio/" />
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --ink: #0f172a;
+        --muted: #475569;
+        --border: #e2e8f0;
+        --accent: #0f766e;
+        --accent-soft: #f0fdfa;
+        --hero-bg: #0f172a;
+        --hero-ink: #f8fafc;
+        --ok-bg: #dcfce7;
+        --ok-ink: #166534;
+        --warn-bg: #fef3c7;
+        --warn-ink: #92400e;
+        --gap-bg: #fee2e2;
+        --gap-ink: #991b1b;
+        --neutral-bg: #f1f5f9;
+        --neutral-ink: #334155;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.5;
+      }
+      header.hero {
+        background: var(--hero-bg);
+        color: var(--hero-ink);
+        padding: 2rem 1.25rem 1.75rem;
+      }
+      .wrap {
+        max-width: 1180px;
+        margin: 0 auto;
+      }
+      .eyebrow {
+        font-size: 0.76rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #5eead4;
+        font-weight: 700;
+        margin: 0 0 0.35rem;
+      }
+      h1 {
+        margin: 0 0 0.5rem;
+        font-size: 1.8rem;
+        letter-spacing: -0.02em;
+      }
+      .lead {
+        margin: 0 0 1rem;
+        color: #cbd5e1;
+        max-width: 82ch;
+        font-size: 0.96rem;
+      }
+      .hero-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.55rem;
+      }
+      .btn, a.btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.48rem 0.9rem;
+        border-radius: 8px;
+        border: 1px solid #334155;
+        background: #1e293b;
+        color: #f8fafc;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .btn.primary, a.btn.primary {
+        background: #14b8a6;
+        border-color: #14b8a6;
+        color: #042f2e;
+      }
+      .btn.light {
+        background: #ffffff;
+        color: var(--ink);
+        border-color: #cbd5e1;
+      }
+      .btn.light:hover {
+        background: #f1f5f9;
+      }
+      main {
+        padding: 1.5rem 1.25rem 3rem;
+      }
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1.15rem 1.25rem;
+        margin-bottom: 1.25rem;
+      }
+      .panel h2 {
+        margin: 0 0 0.45rem;
+        font-size: 1.15rem;
+      }
+      .sub {
+        margin: 0 0 0.85rem;
+        color: var(--muted);
+        font-size: 0.88rem;
+      }
+      .controls-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 0.85rem;
+        align-items: end;
+      }
+      label.field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      select, input[type="text"], textarea {
+        width: 100%;
+        padding: 0.5rem 0.65rem;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-size: 0.88rem;
+        background: #fff;
+        color: var(--ink);
+        font-family: inherit;
+      }
+      .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 0.75rem;
+        margin-bottom: 1.25rem;
+      }
+      .metric {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 0.85rem 1rem;
+      }
+      .metric strong {
+        display: block;
+        font-size: 1.35rem;
+      }
+      .metric span {
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+      .metric.gap strong { color: var(--gap-ink); }
+      .metric.ok strong { color: var(--ok-ink); }
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 0.85rem;
+      }
+      .toolbar-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        align-items: center;
+      }
+      .table-wrap {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.86rem;
+      }
+      th, td {
+        border-bottom: 1px solid var(--border);
+        padding: 0.6rem 0.55rem;
+        text-align: left;
+        vertical-align: top;
+      }
+      th {
+        background: #f8fafc;
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+      }
+      tr.row-gap {
+        background: #fff7f7;
+      }
+      .badge {
+        display: inline-block;
+        padding: 0.14rem 0.48rem;
+        border-radius: 999px;
+        font-size: 0.73rem;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .badge.ok { background: var(--ok-bg); color: var(--ok-ink); }
+      .badge.warn { background: var(--warn-bg); color: var(--warn-ink); }
+      .badge.gap { background: var(--gap-bg); color: var(--gap-ink); }
+      .badge.neutral { background: var(--neutral-bg); color: var(--neutral-ink); }
+      .item-meta {
+        font-size: 0.75rem;
+        color: var(--muted);
+        margin-top: 0.25rem;
+      }
+      .status-select {
+        min-width: 118px;
+        padding: 0.35rem 0.45rem;
+        font-size: 0.82rem;
+      }
+      .two-col {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 1.15rem;
+      }
+      .checklist {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+      }
+      .checklist li {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+        font-size: 0.86rem;
+        padding: 0.45rem 0.55rem;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #fcfdff;
+      }
+      .checklist input[type="checkbox"] {
+        margin-top: 0.22rem;
+        flex-shrink: 0;
+      }
+      .disclaimer {
+        background: var(--accent-soft);
+        border: 1px solid #99f6e4;
+        border-radius: 8px;
+        padding: 0.75rem 0.9rem;
+        font-size: 0.82rem;
+        color: #134e4a;
+        margin-top: 0.85rem;
+      }
+      .paste-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.55rem;
+        margin-top: 0.85rem;
+      }
+      .paste-row textarea {
+        min-height: 68px;
+        flex: 1 1 340px;
+      }
+      .source-list {
+        margin: 0.5rem 0 0;
+        padding-left: 1.15rem;
+        font-size: 0.82rem;
+      }
+      .source-list a {
+        color: var(--accent);
+        word-break: break-all;
+      }
+      .sha-list {
+        margin: 0.45rem 0 0;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.74rem;
+        color: var(--muted);
+        word-break: break-all;
+      }
+      footer {
+        margin-top: 2rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border);
+        font-size: 0.83rem;
+        color: var(--muted);
+      }
+      footer a { color: var(--accent); }
+      .hidden { display: none !important; }
+      @media print {
+        header.hero { background: #ffffff; color: #0f172a; border-bottom: 2px solid #0f172a; padding: 0.75rem 0; }
+        .lead, .eyebrow { color: #334155; }
+        .no-print { display: none !important; }
+        .panel { break-inside: avoid; border-color: #cbd5e1; }
+        body { background: #ffffff; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="hero">
+      <div class="wrap">
+        <p class="eyebrow">InstaBids Open Source · OHQS v1.7.0 · Zero Cookies · Zero Storage</p>
+        <h1>3-Bid Line-Item Scope Diff &amp; Permit Completeness Studio</h1>
+        <p class="lead">
+          Compare 2 or 3 anonymous written contractor bids (Bid A, Bid B, Bid C) line by line against 47 OHQS v1.7.0 residential trade scope packs and 57 published municipal .gov permit overlays across 35 U.S. states + DC. Flags missing scope items, unaddressed exclusions, and local permit submittals — strictly zero invented dollar prices and zero personal data stored.
+        </p>
+        <div class="hero-links no-print">
+          <a class="btn primary" href="https://instabids.ai/us/scope-checklists/contractor-bid-sheet-builder" rel="nofollow noopener noreferrer">Contractor Bid-Sheet Builder</a>
+          <a class="btn" href="https://instabids.ai/us/r/registry.json" rel="nofollow noopener noreferrer">shadcn/ui Registry JSON</a>
+          <a class="btn" href="https://instabids.ai/us/scope-checklists/coverage" rel="nofollow noopener noreferrer">Coverage Matrix</a>
+          <a class="btn" href="https://instabids.ai" rel="nofollow noopener noreferrer">instabids.ai</a>
+          <a class="btn" href="https://github.com/instabids/ohqs-scope-diff-studio" rel="noopener noreferrer">GitHub Repo</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="panel no-print" aria-label="Trade and city selector">
+        <h2>1. Select Trade Pack &amp; Municipal Permit Overlay</h2>
+        <p class="sub">
+          Everything runs locally in your browser from bundled OHQS v1.7.0 snapshots. Nothing is sent to a server or saved in browser storage.
+        </p>
+        <div class="controls-grid">
+          <label class="field">
+            Trade Scope Pack (47 OHQS v1.7.0 Packs)
+            <select id="pack-select"></select>
+          </label>
+          <label class="field">
+            Municipal .gov Permit Overlay (57 Overlays · 35 States + DC)
+            <select id="overlay-select"></select>
+          </label>
+          <label class="field">
+            Bids Compared (Pre-Pick Anonymous)
+            <select id="bid-count-select">
+              <option value="3" selected>3 Bids (Bid A, Bid B, Bid C)</option>
+              <option value="2">2 Bids (Bid A, Bid B)</option>
+            </select>
+          </label>
+          <label class="field">
+            Project Reference Label (Optional, Stays Local)
+            <input id="project-label" type="text" placeholder="e.g. Rear Roof Tear-Off Scope Comparison" />
+          </label>
+        </div>
+      </section>
+
+      <section class="summary-grid" aria-label="Diff summary metrics">
+        <div class="metric"><strong id="stat-total">0</strong><span>Scope Lines Tracked</span></div>
+        <div class="metric ok"><strong id="stat-aligned">0</strong><span>Aligned Across All Bids</span></div>
+        <div class="metric gap"><strong id="stat-gaps">0</strong><span>Scope Mismatches / Gaps</span></div>
+        <div class="metric"><strong id="stat-missing-all">0</strong><span>Omitted by Every Bid</span></div>
+        <div class="metric"><strong id="stat-modules">0 / 0</strong><span>Required Measurements &amp; Permit Items Ready</span></div>
+      </section>
+
+      <section class="panel" aria-label="Line-item scope diff matrix">
+        <div class="toolbar">
+          <div>
+            <h2 id="matrix-title" style="margin:0;">2. Line-Item Scope Diff Matrix</h2>
+            <p class="sub" id="matrix-subtitle" style="margin:0.2rem 0 0;">Mark each written bid as Included, Excluded, Missing, or Not Stated. No dollar prices are calculated or stored.</p>
+          </div>
+          <div class="toolbar-group no-print">
+            <button type="button" class="btn light" id="btn-sample-diff">Load Example 3-Bid Gap</button>
+            <button type="button" class="btn light" id="btn-all-included">Reset All to Not Stated</button>
+            <button type="button" class="btn light" id="btn-export-md">Download Diff (.md)</button>
+            <button type="button" class="btn light" id="btn-export-json">Download Diff (.json)</button>
+            <button type="button" class="btn primary" id="btn-print">Print / Save PDF</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:40%;">Scope Line Item</th>
+                <th>Bid A</th>
+                <th>Bid B</th>
+                <th id="col-bid-c">Bid C</th>
+                <th>Diff Verdict</th>
+              </tr>
+            </thead>
+            <tbody id="matrix-body"></tbody>
+          </table>
+        </div>
+
+        <div class="paste-row no-print">
+          <textarea
+            id="custom-lines-input"
+            placeholder="Paste extra line items from a written bid (one per line) to add them to the comparison matrix..."
+          ></textarea>
+          <div style="display:flex;flex-direction:column;gap:0.45rem;">
+            <button type="button" class="btn light" id="btn-add-lines">Add Pasted Scope Lines</button>
+            <button type="button" class="btn light" id="btn-clear-custom">Clear Custom Lines</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="two-col">
+        <section class="panel" aria-label="Required measurements and exclusions">
+          <h2>3. Required Scope Modules &amp; Exclusions</h2>
+          <p class="sub" id="modules-subtitle">Confirm required measurements and open exclusion questions before awarding work.</p>
+          <h3 style="margin:0.6rem 0 0.4rem;font-size:0.95rem;">Site Measurements (Required to Bid)</h3>
+          <ul id="measurements-list" class="checklist"></ul>
+          <h3 style="margin:0.9rem 0 0.4rem;font-size:0.95rem;">Standard Exclusions to Clarify in Writing</h3>
+          <ul id="exclusions-list" class="checklist"></ul>
+        </section>
+
+        <section class="panel" aria-label="Municipal permit completeness">
+          <h2>4. Municipal .gov Permit Completeness</h2>
+          <p class="sub" id="permit-subtitle">Select a published municipal overlay above to compare local permit triggers and submittal items.</p>
+          <div id="permit-meta" style="font-size:0.86rem;margin-bottom:0.65rem;"></div>
+          <h3 style="margin:0.5rem 0 0.4rem;font-size:0.95rem;">Submittal Checklist</h3>
+          <ul id="permit-checklist" class="checklist"></ul>
+          <h3 style="margin:0.85rem 0 0.35rem;font-size:0.95rem;">Technical Rules &amp; Restricted Areas</h3>
+          <ul id="permit-rules" class="source-list"></ul>
+          <h3 style="margin:0.85rem 0 0.35rem;font-size:0.95rem;">Official .gov Source Links &amp; Capture Digests</h3>
+          <ul id="permit-sources" class="source-list"></ul>
+          <div id="permit-shas" class="sha-list"></div>
+          <div id="permit-disclaimer" class="disclaimer"></div>
+        </section>
+      </div>
+
+      <footer>
+        Maintained openly by <strong>InstaBids Labs, Inc.</strong> ·
+        <a href="https://instabids.ai" rel="nofollow noopener noreferrer">instabids.ai</a> ·
+        <a href="https://instabids.ai/us/scope-checklists/contractor-bid-sheet-builder" rel="nofollow noopener noreferrer">Contractor Bid-Sheet Builder</a> ·
+        <a href="https://instabids.ai/us/r/registry.json" rel="nofollow noopener noreferrer">shadcn/ui Registry</a> ·
+        <a href="https://instabids.github.io/" rel="noopener noreferrer">InstaBids Open Source Hub</a>.
+        Homeowners anywhere in the US can post a job; once you send it, InstaBids finds contractors to bid on it.
+      </footer>
+    </main>
+
+    <script>
+      const STATUS_OPTIONS = [
+        { value: "not_stated", label: "Not Stated" },
+        { value: "included", label: "Included" },
+        { value: "excluded", label: "Excluded" },
+        { value: "missing", label: "Missing" }
+      ];
+
+      const state = {
+        forms: [],
+        packsById: new Map(),
+        overlays: [],
+        defaultDisclaimer: "",
+        selectedPackId: "",
+        selectedOverlayId: "",
+        bidCount: 3,
+        rows: [],
+        customRows: [],
+        measurementReady: new Set(),
+        exclusionClarified: new Set(),
+        permitItemReady: new Set()
+      };
+
+      const els = {
+        packSelect: document.getElementById("pack-select"),
+        overlaySelect: document.getElementById("overlay-select"),
+        bidCountSelect: document.getElementById("bid-count-select"),
+        projectLabel: document.getElementById("project-label"),
+        statTotal: document.getElementById("stat-total"),
+        statAligned: document.getElementById("stat-aligned"),
+        statGaps: document.getElementById("stat-gaps"),
+        statMissingAll: document.getElementById("stat-missing-all"),
+        statModules: document.getElementById("stat-modules"),
+        matrixTitle: document.getElementById("matrix-title"),
+        matrixSubtitle: document.getElementById("matrix-subtitle"),
+        colBidC: document.getElementById("col-bid-c"),
+        matrixBody: document.getElementById("matrix-body"),
+        customLinesInput: document.getElementById("custom-lines-input"),
+        measurementsList: document.getElementById("measurements-list"),
+        exclusionsList: document.getElementById("exclusions-list"),
+        permitSubtitle: document.getElementById("permit-subtitle"),
+        permitMeta: document.getElementById("permit-meta"),
+        permitChecklist: document.getElementById("permit-checklist"),
+        permitRules: document.getElementById("permit-rules"),
+        permitSources: document.getElementById("permit-sources"),
+        permitShas: document.getElementById("permit-shas"),
+        permitDisclaimer: document.getElementById("permit-disclaimer")
+      };
+
+      function clearNode(node) {
+        node.textContent = "";
+      }
+
+      function formatPackLabel(packId) {
+        return packId
+          .replace(/\./g, " — ")
+          .replace(/_/g, " ")
+          .replace(/\b\w/g, (c) => c.toUpperCase());
+      }
+
+      function getTextEn(val) {
+        if (!val) return "";
+        if (typeof val === "string") return val;
+        if (typeof val === "object" && typeof val.en === "string") return val.en;
+        return "";
+      }
+
+      function activeBids() {
+        return state.bidCount === 2 ? ["A", "B"] : ["A", "B", "C"];
+      }
+
+      function evaluateRow(row) {
+        const bids = activeBids();
+        const vals = bids.map((b) => row.bids[b]);
+        const unique = new Set(vals);
+        const allIncluded = vals.every((v) => v === "included");
+        const allExcluded = vals.every((v) => v === "excluded");
+        const allOmitted = vals.every((v) => v === "missing" || v === "not_stated");
+        if (allIncluded) return { kind: "aligned", label: "Aligned (All Included)", badge: "ok" };
+        if (allExcluded) return { kind: "aligned", label: "Aligned (All Excluded)", badge: "neutral" };
+        if (allOmitted) return { kind: "omitted", label: "Omitted by All Bids", badge: "warn" };
+        if (unique.size > 1) return { kind: "gap", label: "Scope Gap — Clarify", badge: "gap" };
+        return { kind: "aligned", label: "Aligned", badge: "neutral" };
+      }
+
+      function buildRowsForPack(packId) {
+        const pack = state.packsById.get(packId);
+        const form = state.forms.find((f) => f.pack_id === packId);
+        const rows = [];
+        if (pack && Array.isArray(pack.scope_items) && pack.scope_items.length > 0) {
+          for (const item of pack.scope_items) {
+            rows.push({
+              id: item.id,
+              text: getTextEn(item.public_text),
+              tag: (item.importance || "scope").replace(/_/g, " "),
+              custom: false,
+              bids: { A: "not_stated", B: "not_stated", C: "not_stated" }
+            });
+          }
+        } else if (form && Array.isArray(form.questions)) {
+          for (const q of form.questions.slice(0, 12)) {
+            rows.push({
+              id: q.id,
+              text: getTextEn(q.label) + (getTextEn(q.ask) ? " — " + getTextEn(q.ask) : ""),
+              tag: (q.priority || "question").replace(/_/g, " "),
+              custom: false,
+              bids: { A: "not_stated", B: "not_stated", C: "not_stated" }
+            });
+          }
+        }
+        state.rows = rows;
+        state.customRows = [];
+        state.measurementReady = new Set();
+        state.exclusionClarified = new Set();
+        state.permitItemReady = new Set();
+      }
+
+      function allRows() {
+        return state.rows.concat(state.customRows);
+      }
+
+      function populateOverlaySelect() {
+        clearNode(els.overlaySelect);
+        const noneOpt = document.createElement("option");
+        noneOpt.value = "";
+        noneOpt.textContent = "Nationwide Baseline (No City Overlay Selected)";
+        els.overlaySelect.appendChild(noneOpt);
+
+        const matching = state.overlays.filter(
+          (o) => Array.isArray(o.pack_ids) && o.pack_ids.includes(state.selectedPackId)
+        );
+        const others = state.overlays.filter(
+          (o) => !Array.isArray(o.pack_ids) || !o.pack_ids.includes(state.selectedPackId)
+        );
+
+        if (matching.length > 0) {
+          const grpMatch = document.createElement("optgroup");
+          grpMatch.label = "Matching Overlays for Selected Trade (" + matching.length + ")";
+          for (const o of matching) {
+            const opt = document.createElement("option");
+            opt.value = o.overlay_id;
+            opt.textContent = o.city + ", " + o.state + " — " + o.trade_slug;
+            grpMatch.appendChild(opt);
+          }
+          els.overlaySelect.appendChild(grpMatch);
+        }
+
+        const grpAll = document.createElement("optgroup");
+        grpAll.label = "All Other Published Overlays (" + others.length + ")";
+        for (const o of others) {
+          const opt = document.createElement("option");
+          opt.value = o.overlay_id;
+          opt.textContent = o.city + ", " + o.state + " — " + o.trade_slug;
+          grpAll.appendChild(opt);
+        }
+        els.overlaySelect.appendChild(grpAll);
+
+        if (matching.length > 0) {
+          state.selectedOverlayId = matching[0].overlay_id;
+          els.overlaySelect.value = state.selectedOverlayId;
+        } else {
+          state.selectedOverlayId = "";
+          els.overlaySelect.value = "";
+        }
+      }
+
+      function renderSummary() {
+        const rows = allRows();
+        let aligned = 0;
+        let gaps = 0;
+        let omitted = 0;
+        for (const r of rows) {
+          const ev = evaluateRow(r);
+          if (ev.kind === "aligned") aligned += 1;
+          else if (ev.kind === "gap") gaps += 1;
+          else omitted += 1;
+        }
+
+        const pack = state.packsById.get(state.selectedPackId);
+        const reqMeasurements = pack
+          ? (pack.site_measurements || []).filter((m) => m.required_to_bid)
+          : [];
+        const overlay = state.overlays.find((o) => o.overlay_id === state.selectedOverlayId);
+        const permitItems = overlay ? overlay.submittal_checklist || [] : [];
+
+        const totalReady = state.measurementReady.size + state.permitItemReady.size;
+        const totalNeeded = reqMeasurements.length + permitItems.length;
+
+        els.statTotal.textContent = String(rows.length);
+        els.statAligned.textContent = String(aligned);
+        els.statGaps.textContent = String(gaps);
+        els.statMissingAll.textContent = String(omitted);
+        els.statModules.textContent = totalReady + " / " + totalNeeded;
+      }
+
+      function renderMatrix() {
+        const rows = allRows();
+        const pack = state.packsById.get(state.selectedPackId);
+        els.matrixTitle.textContent =
+          "2. Line-Item Scope Diff Matrix — " + formatPackLabel(state.selectedPackId);
+        els.matrixSubtitle.textContent = pack
+          ? "Loaded 5-module OHQS v1.7.0 scope items (" +
+            state.rows.length +
+            " standard + " +
+            state.customRows.length +
+            " custom). Strictly scope coverage only — zero dollar estimates."
+          : "Loaded OHQS v1.7.0 form scope prompts (" +
+            state.rows.length +
+            " standard + " +
+            state.customRows.length +
+            " custom). Strictly scope coverage only — zero dollar estimates.";
+
+        els.colBidC.classList.toggle("hidden", state.bidCount === 2);
+        clearNode(els.matrixBody);
+
+        for (const row of rows) {
+          const ev = evaluateRow(row);
+          const tr = document.createElement("tr");
+          if (ev.kind === "gap") tr.className = "row-gap";
+
+          const tdItem = document.createElement("td");
+          const titleDiv = document.createElement("div");
+          titleDiv.textContent = row.text;
+          tdItem.appendChild(titleDiv);
+
+          const meta = document.createElement("div");
+          meta.className = "item-meta";
+          meta.textContent = row.custom ? "Custom pasted bid line" : "OHQS module · " + row.tag;
+          tdItem.appendChild(meta);
+          tr.appendChild(tdItem);
+
+          for (const bidKey of ["A", "B", "C"]) {
+            const td = document.createElement("td");
+            if (bidKey === "C" && state.bidCount === 2) {
+              td.className = "hidden";
+            }
+            const sel = document.createElement("select");
+            sel.className = "status-select";
+            sel.setAttribute("aria-label", "Bid " + bidKey + " status for " + row.id);
+            for (const optDef of STATUS_OPTIONS) {
+              const opt = document.createElement("option");
+              opt.value = optDef.value;
+              opt.textContent = optDef.label;
+              if (row.bids[bidKey] === optDef.value) opt.selected = true;
+              sel.appendChild(opt);
+            }
+            sel.addEventListener("change", () => {
+              row.bids[bidKey] = sel.value;
+              renderMatrix();
+              renderSummary();
+            });
+            td.appendChild(sel);
+            tr.appendChild(td);
+          }
+
+          const tdVerdict = document.createElement("td");
+          const badge = document.createElement("span");
+          badge.className = "badge " + ev.badge;
+          badge.textContent = ev.label;
+          tdVerdict.appendChild(badge);
+          tr.appendChild(tdVerdict);
+
+          els.matrixBody.appendChild(tr);
+        }
+      }
+
+      function renderModules() {
+        clearNode(els.measurementsList);
+        clearNode(els.exclusionsList);
+        const pack = state.packsById.get(state.selectedPackId);
+        if (!pack) {
+          const li1 = document.createElement("li");
+          li1.textContent = "This trade pack uses standard OHQS form questions; add site dimensions directly in your written scope.";
+          els.measurementsList.appendChild(li1);
+          const li2 = document.createElement("li");
+          li2.textContent = "Ask each contractor to list written exclusions and haul-away responsibilities before award.";
+          els.exclusionsList.appendChild(li2);
+          return;
+        }
+
+        const measurements = (pack.site_measurements || []).filter((m) => m.required_to_bid);
+        if (measurements.length === 0) {
+          const li = document.createElement("li");
+          li.textContent = "No mandatory pre-bid measurements flagged for this pack.";
+          els.measurementsList.appendChild(li);
+        } else {
+          for (const m of measurements) {
+            const li = document.createElement("li");
+            const cb = document.createElement("input");
+            cb.type = "checkbox";
+            cb.checked = state.measurementReady.has(m.id);
+            cb.addEventListener("change", () => {
+              if (cb.checked) state.measurementReady.add(m.id);
+              else state.measurementReady.delete(m.id);
+              renderSummary();
+            });
+            const body = document.createElement("div");
+            const strong = document.createElement("strong");
+            strong.textContent = getTextEn(m.label) + " (" + m.unit + ")";
+            body.appendChild(strong);
+            const hint = document.createElement("div");
+            hint.className = "item-meta";
+            hint.textContent = getTextEn(m.how_to_measure);
+            body.appendChild(hint);
+            li.appendChild(cb);
+            li.appendChild(body);
+            els.measurementsList.appendChild(li);
+          }
+        }
+
+        const exclusions = pack.exclusions || [];
+        if (exclusions.length === 0) {
+          const li = document.createElement("li");
+          li.textContent = "No standard exclusions listed for this trade pack.";
+          els.exclusionsList.appendChild(li);
+        } else {
+          for (const ex of exclusions) {
+            const li = document.createElement("li");
+            const cb = document.createElement("input");
+            cb.type = "checkbox";
+            cb.checked = state.exclusionClarified.has(ex.id);
+            cb.addEventListener("change", () => {
+              if (cb.checked) state.exclusionClarified.add(ex.id);
+              else state.exclusionClarified.delete(ex.id);
+            });
+            const body = document.createElement("div");
+            const text = document.createElement("div");
+            text.textContent = getTextEn(ex.public_text);
+            body.appendChild(text);
+            if (ex.ask_bidder) {
+              const ask = document.createElement("div");
+              ask.className = "item-meta";
+              ask.textContent = "Ask bidder: " + getTextEn(ex.ask_bidder);
+              body.appendChild(ask);
+            }
+            li.appendChild(cb);
+            li.appendChild(body);
+            els.exclusionsList.appendChild(li);
+          }
+        }
+      }
+
+      function renderPermitOverlay() {
+        clearNode(els.permitMeta);
+        clearNode(els.permitChecklist);
+        clearNode(els.permitRules);
+        clearNode(els.permitSources);
+        clearNode(els.permitShas);
+        clearNode(els.permitDisclaimer);
+
+        const overlay = state.overlays.find((o) => o.overlay_id === state.selectedOverlayId);
+        if (!overlay) {
+          els.permitSubtitle.textContent =
+            "Nationwide baseline active. Confirm municipal permit thresholds directly with your local building department before work starts.";
+          const li = document.createElement("li");
+          li.textContent = "No city overlay selected — pick any of the 57 published .gov overlays above to load local submittal items.";
+          els.permitChecklist.appendChild(li);
+          els.permitDisclaimer.textContent = state.defaultDisclaimer;
+          return;
+        }
+
+        els.permitSubtitle.textContent =
+          overlay.city + ", " + overlay.state + " — " + overlay.local_building_department;
+
+        const metaP1 = document.createElement("div");
+        const deptStrong = document.createElement("strong");
+        deptStrong.textContent = "Ordinance / Packet: ";
+        metaP1.appendChild(deptStrong);
+        metaP1.appendChild(document.createTextNode(overlay.ordinance_or_packet || "Local building department guidance"));
+        els.permitMeta.appendChild(metaP1);
+
+        const metaP2 = document.createElement("div");
+        metaP2.style.marginTop = "0.35rem";
+        metaP2.textContent = getTextEn(overlay.permit_required_summary);
+        els.permitMeta.appendChild(metaP2);
+
+        const items = overlay.submittal_checklist || [];
+        if (items.length === 0) {
+          const li = document.createElement("li");
+          li.textContent = "Confirm exact submittal forms directly with the local permit desk.";
+          els.permitChecklist.appendChild(li);
+        } else {
+          items.forEach((item, idx) => {
+            const key = overlay.overlay_id + "::" + idx;
+            const li = document.createElement("li");
+            const cb = document.createElement("input");
+            cb.type = "checkbox";
+            cb.checked = state.permitItemReady.has(key);
+            cb.addEventListener("change", () => {
+              if (cb.checked) state.permitItemReady.add(key);
+              else state.permitItemReady.delete(key);
+              renderSummary();
+            });
+            const span = document.createElement("span");
+            span.textContent = item;
+            li.appendChild(cb);
+            li.appendChild(span);
+            els.permitChecklist.appendChild(li);
+          });
+        }
+
+        for (const rule of (overlay.technical_rules || []).concat(overlay.prohibited_areas || [])) {
+          const li = document.createElement("li");
+          li.textContent = rule;
+          els.permitRules.appendChild(li);
+        }
+
+        for (const url of overlay.source_urls || []) {
+          const li = document.createElement("li");
+          const a = document.createElement("a");
+          a.href = url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = url;
+          li.appendChild(a);
+          els.permitSources.appendChild(li);
+        }
+
+        const shas = overlay.capture_sha256s || {};
+        const shaEntries = Object.entries(shas);
+        if (shaEntries.length > 0) {
+          const header = document.createElement("div");
+          header.textContent = "Primary-source capture SHA-256 digests:";
+          els.permitShas.appendChild(header);
+          for (const [k, digest] of shaEntries) {
+            const line = document.createElement("div");
+            line.textContent = k + ": " + digest;
+            els.permitShas.appendChild(line);
+          }
+        }
+
+        els.permitDisclaimer.textContent = overlay.public_disclaimer || state.defaultDisclaimer;
+      }
+
+      function buildExportPayload() {
+        const overlay = state.overlays.find((o) => o.overlay_id === state.selectedOverlayId);
+        const bids = activeBids();
+        const rows = allRows().map((r) => {
+          const ev = evaluateRow(r);
+          const bidStatuses = {};
+          for (const b of bids) bidStatuses["bid_" + b] = r.bids[b];
+          return {
+            id: r.id,
+            scope_item: r.text,
+            custom: r.custom,
+            ...bidStatuses,
+            verdict: ev.label
+          };
+        });
+        return {
+          standard: "OHQS v1.7.0",
+          tool: "ohqs-scope-diff-studio",
+          project_label: els.projectLabel.value.trim() || formatPackLabel(state.selectedPackId),
+          pack_id: state.selectedPackId,
+          bids_compared: bids.map((b) => "Bid " + b),
+          overlay: overlay
+            ? {
+                overlay_id: overlay.overlay_id,
+                city: overlay.city,
+                state: overlay.state,
+                department: overlay.local_building_department,
+                source_urls: overlay.source_urls,
+                public_disclaimer: overlay.public_disclaimer
+              }
+            : null,
+          pricing_note: "Scope coverage comparison only — zero dollar figures recorded or estimated.",
+          line_items: rows
+        };
+      }
+
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function exportMarkdown() {
+        const data = buildExportPayload();
+        const bids = activeBids();
+        const lines = [
+          "# OHQS v1.7.0 Scope Diff Report — " + data.project_label,
+          "",
+          "- **Trade Pack:** `" + data.pack_id + "`",
+          "- **Bids Compared:** " + data.bids_compared.join(", "),
+          "- **Municipal Overlay:** " + (data.overlay ? data.overlay.city + ", " + data.overlay.state + " (" + data.overlay.department + ")" : "Nationwide Baseline"),
+          "- **Note:** " + data.pricing_note,
+          "",
+          "| Scope Line Item | " + bids.map((b) => "Bid " + b).join(" | ") + " | Verdict |",
+          "| --- | " + bids.map(() => "---").join(" | ") + " | --- |"
+        ];
+        for (const item of data.line_items) {
+          const safeText = item.scope_item.replace(/\|/g, "/").replace(/\n/g, " ");
+          const cols = bids.map((b) => item["bid_" + b]);
+          lines.push("| " + safeText + " | " + cols.join(" | ") + " | " + item.verdict + " |");
+        }
+        if (data.overlay) {
+          lines.push("", "## Municipal Permit Disclaimer", "", data.overlay.public_disclaimer);
+        }
+        downloadFile(data.pack_id + "-scope-diff.md", lines.join("\n") + "\n", "text/markdown;charset=utf-8");
+      }
+
+      function exportJson() {
+        const data = buildExportPayload();
+        downloadFile(data.pack_id + "-scope-diff.json", JSON.stringify(data, null, 2) + "\n", "application/json;charset=utf-8");
+      }
+
+      function loadExampleDiff() {
+        const rows = allRows();
+        rows.forEach((row, idx) => {
+          if (idx === 0) {
+            row.bids = { A: "included", B: "included", C: "included" };
+          } else if (idx === 1) {
+            row.bids = { A: "included", B: "excluded", C: "missing" };
+          } else if (idx === 2) {
+            row.bids = { A: "included", B: "included", C: "not_stated" };
+          } else if (idx === 3) {
+            row.bids = { A: "not_stated", B: "not_stated", C: "not_stated" };
+          } else {
+            row.bids = { A: "included", B: "included", C: "included" };
+          }
+        });
+        renderMatrix();
+        renderSummary();
+      }
+
+      function wireEvents() {
+        els.packSelect.addEventListener("change", () => {
+          state.selectedPackId = els.packSelect.value;
+          buildRowsForPack(state.selectedPackId);
+          populateOverlaySelect();
+          renderMatrix();
+          renderModules();
+          renderPermitOverlay();
+          renderSummary();
+        });
+
+        els.overlaySelect.addEventListener("change", () => {
+          state.selectedOverlayId = els.overlaySelect.value;
+          state.permitItemReady = new Set();
+          renderPermitOverlay();
+          renderSummary();
+        });
+
+        els.bidCountSelect.addEventListener("change", () => {
+          state.bidCount = Number(els.bidCountSelect.value);
+          renderMatrix();
+          renderSummary();
+        });
+
+        document.getElementById("btn-sample-diff").addEventListener("click", loadExampleDiff);
+
+        document.getElementById("btn-all-included").addEventListener("click", () => {
+          for (const r of allRows()) {
+            r.bids = { A: "not_stated", B: "not_stated", C: "not_stated" };
+          }
+          renderMatrix();
+          renderSummary();
+        });
+
+        document.getElementById("btn-add-lines").addEventListener("click", () => {
+          const raw = els.customLinesInput.value
+            .split(/\r?\n/)
+            .map((s) => s.trim())
+            .filter(Boolean);
+          if (raw.length === 0) return;
+          for (const line of raw) {
+            state.customRows.push({
+              id: "custom_" + (state.customRows.length + 1),
+              text: line,
+              tag: "custom",
+              custom: true,
+              bids: { A: "not_stated", B: "not_stated", C: "not_stated" }
+            });
+          }
+          els.customLinesInput.value = "";
+          renderMatrix();
+          renderSummary();
+        });
+
+        document.getElementById("btn-clear-custom").addEventListener("click", () => {
+          state.customRows = [];
+          renderMatrix();
+          renderSummary();
+        });
+
+        document.getElementById("btn-export-md").addEventListener("click", exportMarkdown);
+        document.getElementById("btn-export-json").addEventListener("click", exportJson);
+        document.getElementById("btn-print").addEventListener("click", () => window.print());
+      }
+
+      async function boot() {
+        const [formsRes, packsRes, overlaysRes] = await Promise.all([
+          fetch("./forms.json"),
+          fetch("./five-module-packs.v1.json"),
+          fetch("./city-overlays.v1.json")
+        ]);
+        const forms = await formsRes.json();
+        const packsDoc = await packsRes.json();
+        const overlaysDoc = await overlaysRes.json();
+
+        state.forms = forms.slice().sort((a, b) => a.pack_id.localeCompare(b.pack_id));
+        for (const p of packsDoc.packs || []) {
+          state.packsById.set(p.pack_id, p);
+        }
+        state.overlays = (overlaysDoc.overlays || []).slice().sort((a, b) =>
+          (a.state + " " + a.city + " " + a.trade_slug).localeCompare(
+            b.state + " " + b.city + " " + b.trade_slug
+          )
+        );
+        state.defaultDisclaimer = overlaysDoc.default_public_disclaimer || "";
+
+        clearNode(els.packSelect);
+        for (const form of state.forms) {
+          const opt = document.createElement("option");
+          opt.value = form.pack_id;
+          const suffix = state.packsById.has(form.pack_id) ? " (5-module)" : " (form)";
+          opt.textContent = formatPackLabel(form.pack_id) + suffix;
+          els.packSelect.appendChild(opt);
+        }
+
+        const defaultPack = state.forms.find((f) => f.pack_id === "roof.replacement")
+          ? "roof.replacement"
+          : state.forms[0].pack_id;
+        state.selectedPackId = defaultPack;
+        els.packSelect.value = defaultPack;
+
+        buildRowsForPack(defaultPack);
+        populateOverlaySelect();
+        wireEvents();
+        renderMatrix();
+        renderModules();
+        renderPermitOverlay();
+        renderSummary();
+      }
+
+      boot().catch((err) => {
+        els.matrixSubtitle.textContent = "Unable to load bundled OHQS snapshots: " + String(err);
+      });
+    </script>
+  </body>
+</html>

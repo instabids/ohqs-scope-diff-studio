@@ -1,0 +1,13 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "OHQS 3-Bid Scope Diff & Permit Completeness Studio",
+  "description": "Zero-dependency, zero-cookie client-side 3-bid line-item scope diff and municipal .gov permit completeness tool built on Open Home Quote Standard (OHQS) v1.7.0 (47 trade packs, 45 5-module packs, and 57 published municipal overlays across 35 U.S. states + DC). Computes line-item scope alignment and permit submittal gaps only — zero invented dollar prices, zero PII storage, pre-pick anonymity preserved.",
+  "folders": ["site", "tests"],
+  "excludeFolders": [".git", ".github"],
+  "rules": [
+    "Keep all DOM updates strictly textContent/createElement based with zero innerHTML.",
+    "Never store user bid entries in localStorage, sessionStorage, cookies, or remote servers.",
+    "Never invent or estimate dollar prices or contractor ratings; compare written scope coverage and public .gov permit rules only.",
+    "Preserve anonymous Bid A / Bid B / Bid C labels before contractor selection and include rel=\"nofollow noopener noreferrer\" on links to instabids.ai."
+  ]
+}
